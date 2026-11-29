@@ -4,16 +4,16 @@ Your agent reads this file first. Keep it short and current.
 
 ## Project
 
-- **What this builds:** [One or two sentences]
+- **What this builds:** A web app that turns an artist's sketch into lineart in their own line style. An image-edit model fine-tuned (LoRA) on the artist's own sketch/lineart pairs draws the lineart; code then cleans it, checks it against the sketch, and exports a layered .psd after the artist approves.
 - **Who it's for:** see `INTENT.md`
-- **Stack:** [For example: Python 3.12, one HTML page, the OpenRouter API]
+- **Stack:** Python 3.12, a Gradio web app hosted on Hugging Face Spaces, the fal.ai API (LoRA training and image generation), Pillow and NumPy for image cleanup, psd-tools for the .psd export.
 - **Product Page:** `docs/index.md`, plain Markdown that GitHub Pages turns into the team's public page. Fill it only with facts from `INTENT.md` and `TEST_LOG.md`, and leave a [bracket] where the team has no answer yet.
 
 ## Commands
 
-- **Install:** `[For example: python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt]`
-- **Run:** `[For example: python app.py]`
-- **Check:** `[For example: python tests/check.py]`
+- **Install:** `[To fill in when the app is built]`
+- **Run:** `[To fill in when the app is built]`
+- **Check:** `[To fill in when the app is built]`
 
 ## Rules
 
@@ -24,3 +24,4 @@ Your agent reads this file first. Keep it short and current.
 5. **No secrets in code.** Read keys from `.env`. Add new variable names to `.env.example`, never their values.
 6. **Ask before acting on the world.** Don't send messages, spend money or publish anything without a person's OK.
 7. **Stop when stuck.** If a fix fails twice, stop, say what failed, and ask before trying a third way.
+8. **The artist's drawings stay private.** Don't add sketches, lineart or training files to this public repo unless the artist says so. Train only on the artist's own drawings.
