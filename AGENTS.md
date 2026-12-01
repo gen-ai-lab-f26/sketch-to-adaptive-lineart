@@ -11,9 +11,9 @@ Your agent reads this file first. Keep it short and current.
 
 ## Commands
 
-- **Install:** `[To fill in when the app is built]`
-- **Run:** `[To fill in when the app is built]`
-- **Check:** `[To fill in when the app is built]`
+- **Install:** `pip install gradio -r requirements.txt`
+- **Run:** `python app.py` (needs `FAL_KEY`, `LORA_URL`, `APP_PASSWORD` in `.env`)
+- **Check:** `MOCK=1 MOCK_RESULT=path/to/any_lineart.png python app.py` (runs the whole flow without calling fal)
 
 ## Rules
 
