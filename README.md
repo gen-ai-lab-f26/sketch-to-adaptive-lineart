@@ -1,10 +1,10 @@
-# [Product name]
+# Sketch to Adaptive Lineart
 
-> **One line:** [Who is it for, and what job does it do for them?]
+> **One line:** For illustrators and comic artists short on time: an AI that learns your own lineart style from your sketch/lineart pairs and turns new sketches into paint-ready lineart.
 
-- **Team:** [Names]
-- **Product Page:** `https://gen-ai-lab-f26.github.io/[your-repo]/`
-- **Live app or demo:** [Link, if you have one]
+- **Team:** Grace Zubieta (solo)
+- **Product Page:** https://gen-ai-lab-f26.github.io/sketch-to-adaptive-lineart/
+- **Live app:** https://huggingface.co/spaces/GraceZH/sketch-to-adaptive-lineart (password protected; ask me for access)
 
 ## Start here
 
@@ -62,4 +62,11 @@ Pull before you start (`git pull`), commit when something works, and push when y
 
 ## Running it
 
-[Ask your agent to write the exact install and run commands here and in `AGENTS.md`.]
+- **Live:** the Hugging Face Space linked above.
+- **On your computer:**
+  ```bash
+  pip install gradio -r requirements.txt
+  cp .env.example .env   # then add FAL_KEY, LORA_URL and APP_PASSWORD
+  python app.py
+  ```
+- **Test without spending credit:** `MOCK=1 MOCK_RESULT=path/to/any_lineart.png python app.py`
