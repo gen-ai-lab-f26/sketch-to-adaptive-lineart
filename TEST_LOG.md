@@ -27,13 +27,15 @@ Log as you go. A check you ran beats a check you planned. Never invent a result,
 
 ## 2. Checks (at least five, one meant to break it)
 
+Run on 3 held-out test sketches the model never trained on (test07 messy, test13 fairly clean, test14 messy). "Ours" = my trained model (LoRA v1, FLUX 3 Klein base) with the improved prompt (Setting B, see section 4). Line measurements are computed in code against my own real lineart for each sketch.
+
 | # | Check | Input | Baseline result | Our result | Notes |
 | --- | --- | --- | --- | --- | --- |
-| 1 | | | | | |
-| 2 | | | | | |
-| 3 | | | | | |
-| 4 | | | | | |
-| 5 | Meant to break it: | | | | |
+| 1 | Looks like my line style (thin → thick → thin variation, thickness) | test07, test13, test14 | **Fail.** ChatGPT lines are uniform and thick: width variation 0.22–0.27 vs mine 0.33–0.34; thickness 2.8–4.5 px vs mine 2–2.8 px. | **Pass (13, 14) / partial (07).** My scores 3.7 / 4 / 4 out of 5. Variation 0.27–0.37; test14 thickness matches mine exactly (2.0 px). | test07 lines still thicker than mine (4 px vs 2.8 px). |
+| 2 | Faithful to the sketch (nothing invented, lines where I'd put them) | test07, test13, test14 | **Partial.** 74% / 71% / 85% of lines land where mine are; stray lines in messy areas, weak intersections. | **Partial.** 80% / 71% / 86%: equal or better than baseline. Smoother lines, fewer doubled lines than v1. | Still inks some construction lines on messy sketches. |
+| 3 | Paint-ready file: same canvas size, transparent lines, layers | test07 | **Fail.** Returned at a different size (1019×1024 → 1239×1269), white background, one flat image. | **Partial.** Exact same canvas size as my sketch. [Transparent layered .psd: pending, built in the app on Dec 1.] | |
+| 4 | Speed: sketch → lineart | test07, test13, test14 | By hand: 45 min – 2 h. ChatGPT: 16–30 s. | 10–25 s per run, plus automatic retries when the safety filter blocks a result. | [Full app time incl. .psd export: pending.] |
+| 5 | Meant to break it: | [planned: very messy sketch, a photo, a blank page] | [pending] | [pending] | |
 
 ## 3. Outside testers (2–3, no coaching)
 
@@ -47,11 +49,15 @@ Log as you go. A check you ran beats a check you planned. Never invent a result,
 
 ## 4. One real failure, and the fix
 
-- **What broke:**
-- **How we found it:**
-- **What we changed:**
-- **How we checked the fix:**
+- **What broke:** My first model (v1, short prompt) confused construction and guide lines with final lines: odd angles, doubled and unconnected lines. Lines were also too thick and their thickness varied too much on my fine-line drawings (test13 width variation 0.50 vs mine 0.34). My average score: 2.7 / 5.
+- **How we found it:** A structured check on 3 held-out sketches (November 30): I scored each result 1–5 on line personality, faithfulness and cleanliness, and measured the lines in code against my real lineart.
+- **What we changed:** One focused change, with the same trained model and the same strength: a clearer instruction ("ink only the final contour lines; ignore construction, guide and messy sketch lines; draw one clean line where the sketch has several; connect lines cleanly at intersections") plus a negative prompt ("sketch lines, construction lines, guide lines, doubled lines, messy strokes, broken lines, shading, gray, color").
+- **How we checked the fix:** Re-ran the same 3 sketches. My average went from 2.7 to 3.9 (test07 2.3 → 3.7; test13 3.5 → 4.0; test14 2.2 → 4.0). Line placement improved or held (test07 77% → 80%; test14 86%), test14 line thickness now matches mine (2.0 px), and test13 thickness variation went from 0.50 to 0.37 (mine: 0.34). Lowering the model strength to 0.8 measured similarly but looked worse to me (2.8 / 5), so I kept 1.0.
 
 ## 5. Known limits
 
-*What it still can't do, or does badly. Say it before someone else finds it.*
+- **Safety filter false positives:** fal's automatic NSFW filter sometimes blocks lineart of fully clothed characters and returns a black image. In testing: test07 was blocked 1 of 2 times, test14 3 of 3 times on one run of tests, and test07 6 of 6 at strength 0.8. The filter can't be turned off from my account; the app retries automatically and shows a clear message if every try is blocked.
+- **Messy sketches are weaker than clean ones:** construction lines are still sometimes inked on very messy sketches (test07).
+- **Lines can come out thicker than mine** on some drawings.
+- **Resolution:** the model works at up to 1024 px, so large canvases (e.g., 4000×4000) are scaled down and fine details can be lost.
+- **Trained only on my style** (15 pairs). Other artists would need their own training; that isn't built into the app yet.
