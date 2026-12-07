@@ -12,7 +12,8 @@ from scipy import ndimage as ndi
 from psd_tools import PSDImage
 from psd_tools.api.layers import PixelLayer
 
-MAX_SIDE = 1024  # the model works at up to ~1 megapixel
+MAX_SIDE = 1024        # standard: the size the style model was trained at
+HIGH_MAX_SIDE = 2048   # high detail: big or busy sketches lose less detail (costs more per image)
 
 
 # ---------- 1. Prepare the sketch (same steps as the training data) ----------
@@ -45,7 +46,7 @@ class Prepared:
     ink_fraction: float        # how much of the canvas has strokes
 
 
-def prepare_sketch(img: Image.Image) -> Prepared:
+def prepare_sketch(img: Image.Image, max_side: int = MAX_SIDE) -> Prepared:
     g = even_out_sketch(flatten_to_gray(img))
     H, W = g.shape
     ink = g < 235
@@ -58,7 +59,7 @@ def prepare_sketch(img: Image.Image) -> Prepared:
     x0, y0 = max(0, x0 - pad), max(0, y0 - pad)
     x1, y1 = min(W, x1 + pad + 1), min(H, y1 + pad + 1)
     crop = Image.fromarray(g[y0:y1, x0:x1].astype(np.uint8), "L")
-    s = MAX_SIDE / max(crop.size)
+    s = max_side / max(crop.size)
     if s < 1:
         crop = crop.resize((round(crop.width * s), round(crop.height * s)), Image.LANCZOS)
     return Prepared(crop.convert("RGB"), np.asarray(crop).astype(np.float32),
@@ -76,15 +77,16 @@ def ink_alpha(gray: np.ndarray) -> np.ndarray:
 
 
 def remove_specks(alpha: np.ndarray, min_pixels: int = 12) -> np.ndarray:
-    """Delete tiny isolated dots the AI sometimes leaves behind."""
-    labels, n = ndi.label(alpha > 0.35)
+    """Delete only tiny ISOLATED dots. Thin lines are kept whole: pieces are grouped
+    using even their faintest edges (8-connected), so a thin line never breaks into
+    small 'specks' that get erased (that left gaps on crowded, small-scale drawings)."""
+    labels, n = ndi.label(alpha > 0.05, structure=np.ones((3, 3)))
     if n == 0:
         return alpha
-    sizes = ndi.sum(np.ones_like(alpha), labels, index=np.arange(1, n + 1))
-    small = np.isin(labels, np.where(sizes < min_pixels)[0] + 1)
-    grown = ndi.binary_dilation(small, iterations=1)
+    sizes = ndi.sum(alpha > 0.05, labels, index=np.arange(1, n + 1))
+    small_ids = np.where(sizes < min_pixels)[0] + 1
     out = alpha.copy()
-    out[grown & ~ndi.binary_dilation(~small & (alpha > 0.35), iterations=1)] = 0
+    out[np.isin(labels, small_ids)] = 0
     return out
 
 
@@ -117,7 +119,8 @@ class Check:
 
 def faithfulness_check(ai_img: Image.Image, prep: Prepared, tol_px: int = 8) -> Check:
     size = prep.model_input.size
-    ai = flatten_to_gray(ai_img.resize(size, Image.LANCZOS)) < 128
+    tol_px = max(tol_px, round(tol_px * max(size) / 1024))  # same tolerance at any resolution
+    ai = flatten_to_gray(ai_img.resize(size, Image.LANCZOS)) < 200   # thin, light AI lines count too
     sk = prep.sketch_gray < 235   # count light pencil strokes too (they are part of the sketch)
     far_from_sketch = ndi.distance_transform_edt(~sk) > tol_px
     far_from_ai = ndi.distance_transform_edt(~ai) > tol_px
@@ -131,7 +134,7 @@ def faithfulness_check(ai_img: Image.Image, prep: Prepared, tol_px: int = 8) -> 
     rgb[skipped] = (120, 170, 255)                  # not inked: blue
     rgb[ai] = (30, 30, 30)                          # AI lineart: black
     rgb[ndi.binary_dilation(added, iterations=2)] = (230, 40, 40)  # invented: red
-    flag = added_pct > 4.0
+    flag = added_pct > 3.0
     if flag:
         msg = (f"Check the RED areas: {added_pct:.1f}% of the AI's lines are not on your sketch "
                "(it may have invented something).")

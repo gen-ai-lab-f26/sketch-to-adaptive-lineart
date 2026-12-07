@@ -24,7 +24,7 @@ except ImportError:
 
 MODEL = "blackforestlabs/flux-3/klein/base/edit-image/lora"   # best quality (artist's scores)
 FAST_MODEL = "blackforestlabs/flux-3/klein/edit-image/lora"   # backup: filters differently, cheaper
-PRICE = {MODEL: 0.035, FAST_MODEL: 0.012}  # USD per image up to 1 megapixel (fal's listed prices)
+PRICE = {MODEL: 0.035, FAST_MODEL: 0.012}  # USD per megapixel of output (fal's listed prices)
 BASE_ROUNDS = 2          # tries on the main model before switching to the backup model
 PROMPT = ("Turn this rough sketch into clean lineart in GRZ style. Ink only the final contour "
           "lines; ignore construction, guide and messy sketch lines; draw one clean line where "
@@ -82,11 +82,11 @@ def nothing_to_show(message: str):
             gr.update(value=False, interactive=False), gr.update(interactive=False), None, None)
 
 
-def generate(sketch, n_versions, strength, progress=gr.Progress()):
+def generate(sketch, n_versions, strength, detail="Standard", progress=gr.Progress()):
     if sketch is None:
         return nothing_to_show("⬆️ Upload a sketch first (PNG or JPG exported from your drawing app).")
     t0 = time.time()
-    prep = pl.prepare_sketch(sketch)
+    prep = pl.prepare_sketch(sketch, pl.HIGH_MAX_SIDE if detail == "High detail" else pl.MAX_SIDE)
     if prep.model_input is None:
         return nothing_to_show("⚠️ This image looks blank: there are no strokes to ink. Nothing was sent "
                                "to the AI and nothing was charged. Try another file.")
@@ -103,8 +103,15 @@ def generate(sketch, n_versions, strength, progress=gr.Progress()):
         progress((i - 1) / len(plan), desc=("Trying the backup model..." if backup
                                             else f"Drawing your lineart (try {i} of {BASE_ROUNDS})..."))
         want = n - len(results)
-        good, b = call_model(endpoint, prep.model_input, want, strength)
-        cost += want * PRICE[endpoint]
+        try:
+            good, b = call_model(endpoint, prep.model_input, want, strength)
+        except Exception as e:
+            print("Model call failed:", e)
+            return nothing_to_show("⚠️ The AI service didn't accept this request" + (
+                " at High detail. Open Options, switch Detail to Standard and try again." if detail == "High detail"
+                else ". Please try again in a minute."))
+        mp = max(1.0, prep.model_input.width * prep.model_input.height / 1_000_000)
+        cost += want * PRICE[endpoint] * mp
         results += [(img, backup) for img in good]
         blocked += b
         if len(results) >= n:
@@ -168,11 +175,13 @@ with gr.Blocks(title="Sketch to Adaptive Lineart") as demo:
             with gr.Accordion("Options", open=False):
                 n_versions = gr.Slider(1, 3, value=2, step=1, label="Versions to compare")
                 strength = gr.Slider(0.5, 1.5, value=1.0, step=0.1, label="Style strength (1.0 recommended)")
+                detail = gr.Radio(["Standard", "High detail"], value="Standard", label="Detail",
+                                  info="High detail keeps lines clean on big or busy sketches; Standard is cheaper.")
             go = gr.Button("2. Generate lineart", variant="primary")
             status = gr.Markdown()
         with gr.Column(scale=2):
             gallery = gr.Gallery(label="3. Versions and checks (black = lineart · red = possibly invented · "
-                                       "blue = sketch lines not inked)", columns=2, height="auto")
+                                       "blue = sketch lines not inked)", columns=2, height="auto", object_fit="contain")
             notes = gr.Markdown()
             choice = gr.Radio([], label="4. Pick the version you want", interactive=False)
             approved = gr.Checkbox(label="I reviewed this version and approve it for export", interactive=False)
@@ -180,7 +189,7 @@ with gr.Blocks(title="Sketch to Adaptive Lineart") as demo:
             files = gr.File(label="Your files", file_count="multiple")
     state = gr.State()
 
-    go.click(generate, [sketch, n_versions, strength],
+    go.click(generate, [sketch, n_versions, strength, detail],
              [gallery, notes, status, choice, approved, export_btn, state, files])
     choice.change(allow_export, [choice, approved], export_btn)
     approved.change(allow_export, [choice, approved], export_btn)
