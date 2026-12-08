@@ -39,14 +39,16 @@ Run on 3 held-out test sketches the model never trained on (test07 messy, test13
 
 ## 3. Outside testers (2–3, no coaching)
 
-*People outside your team. Hand it over, stay quiet, and write down what happens.*
+*People outside the project. They drew their own sketch, used the app without help, and I stayed quiet and took notes. Preliminary: tester 2 notes to be added December 8.*
 
 | Tester (role, not name) | Date | What they tried | Where they got stuck | What we changed |
 | --- | --- | --- | --- | --- |
-| | | | | |
-| | | | | |
-| | | | | |
+| Self-taught traditional artist, draws occasionally | Dec 5 | Drew her own sketch on paper, ran it through the app and downloaded the .psd: 3 min 32 s, no help needed. Ease: 5/5. | Didn't find the extra options (Options panel). Didn't understand what the blue lines in the check meant. | [pending] |
+| [Tester 2: artist] | Dec 5 | [pending] | [pending] | |
 
+**What tester 1 said:** she likes the lineart's pressure variation and would not want uniform lines to finish her work. Before painting she would fix the facial features and clean up some lines. She would "definitely" use a version trained on her own style, and is also open to trying other artists' styles.
+
+**Blind style comparison (tester 1):** ranked my real lineart first in both samples, then ChatGPT, then my model (Sample 1: real > ChatGPT > model; Sample 2: real > ChatGPT > model). On this outside comparison, my model did **not** beat the plain AI chat.
 ## 4. One real failure, and the fix
 
 - **What broke:** My first model (v1, short prompt) confused construction and guide lines with final lines: odd angles, doubled and unconnected lines. Lines were also too thick and their thickness varied too much on my fine-line drawings (test13 width variation 0.50 vs mine 0.34). My average score: 2.7 / 5.
