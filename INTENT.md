@@ -5,7 +5,7 @@
 ## 1. Who is it for?
 
 - **The person:** Me: a 21-year-old NYU student and illustrator who sketches and inks in Clip Studio Paint. Between classes and deadlines, I can't spend 45 minutes to 2 hours turning each sketch into clean lineart. Comic artists and illustrators who are short on time share the same need.
-- **How you'll reach them to test:** I am the first user, working on my own sketches. Outside testers: two artists I know (a self-taught traditional artist and a graphic design student), tested December 7.
+- **How you'll reach them to test:** I am the first user, working on my own sketches. Outside testers: two artists I know (a self-taught traditional artist and a graphic design student), tested December 5.
 
 ## 2. Their workflow today, and with your product
 
