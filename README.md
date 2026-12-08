@@ -70,3 +70,19 @@ Pull before you start (`git pull`), commit when something works, and push when y
   python app.py
   ```
 - **Test without spending credit:** `MOCK=1 MOCK_RESULT=path/to/any_lineart.png python app.py`
+
+## Train a style for a new artist
+
+The app is not tied to one artist: the style comes from one setting, `LORA_URL`, the artist's trained style model. Version 1 runs on my style, trained from 15 of my own sketch/lineart pairs. Any artist can get their own with the same recipe (about 25 minutes and $6.33 on fal.ai, measured November 30). Training is done for the artist for now; a self-serve "Train" button is the next step.
+
+1. **Export 10–15 pairs** from the same canvas at 100% size: `01_sketch.png` + `01_lineart.png`, `02_sketch.png` + `02_lineart.png`, and so on. Keep the lineart in one consistent style. Keep 3 pairs aside for testing.
+2. **Build the training file:**
+   ```bash
+   pip install -r requirements.txt
+   python prepare_training.py path/to/pairs_folder training_pairs.zip
+   ```
+3. **Train on fal.ai:** FLUX 3 Klein **Edit LoRA Trainer** (`blackforestlabs/flux-3/klein/base/trainer/edit`) → upload `training_pairs.zip` → trigger phrase `Turn this rough sketch into clean lineart in GRZ style` → steps `1500`, learning rate `0.0001`, resolution `1024`.
+4. **Plug it in:** copy the trained `lora_file` link into the app's `LORA_URL` secret. The app now draws in that artist's style.
+5. **Check it:** run the 3 held-out sketches and compare with the artist's real lineart (see the checks in `TEST_LOG.md`).
+
+The artist's drawings are used only to train their own private model, and the model link stays private.
