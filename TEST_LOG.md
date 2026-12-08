@@ -84,7 +84,8 @@ Both picked my real lineart first every time (4 of 4). My model beat ChatGPT in 
 - **Messy sketches are weaker than clean ones:** construction lines are still sometimes inked, and some lines are left unclosed (test07, my messy sketch on Dec 5).
 - **Line weight is not always consistent:** some runs come out thicker than my style (2.8 px vs 2.0 px on the same sketch), likely because my training pairs mix bold and fine lineart.
 - **Photos of paper sketches** with gray backgrounds or shadows are refused; they need a white background first.
-- **Usability still to fix:** the Options panel ("Style strength", "Detail") and the written steps aren't clear to new users, the cost shown in the status line confuses them, the zoomed image view is hard to exit, and choosing between versions takes time.
+- **Usability still to fix:** the Options panel ("Style strength", "Detail") and the written steps aren't clear to new users. After testing I made three changes that no tester has tried yet: the cost now appears only as a labeled class-demo note, the zoomed view has clear full-screen and close buttons with a hint, and a slider lets artists wipe between versions to choose faster.
+- **Check numbers hidden from users:** I hid the check's percentages (kept as class-demo notes) so numbers don't sway which version an artist picks. Users now see only "Follows your sketch closely" or "Look at the red areas first." Not tested with users yet.
 - **Not everyone knows .psd:** a traditional artist didn't recognize the file type; the app also gives a transparent PNG.
 - **Resolution:** the model works at up to 1024 px (Standard) or 2048 px (High detail), so large canvases are scaled down and fine details can be lost.
 - **Trained only on my style** (15 pairs). Other artists can use the same recipe (`prepare_training.py`, README), but training is done for them; there is no self-serve "Train" button yet.
