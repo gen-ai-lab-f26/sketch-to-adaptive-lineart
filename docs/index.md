@@ -16,7 +16,7 @@ For illustrators and comic artists short on time: an AI that learns an artist's 
 
 ![The app: a sketch, two lineart versions, and the check for each](demo.png)
 
-[Watch the 90-second demo video]([[VIDEO LINK]](https://drive.google.com/file/d/1AANhvIXq51v8GRUAm-NbwmnWQPXLYifr/view?usp=sharing)
+[Watch the 90-second demo video](https://drive.google.com/file/d/1AANhvIXq51v8GRUAm-NbwmnWQPXLYifr/view?usp=sharing)
 
 ## How it works
 
