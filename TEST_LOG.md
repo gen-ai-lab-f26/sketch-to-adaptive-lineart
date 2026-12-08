@@ -75,7 +75,7 @@ Both picked my real lineart first every time (4 of 4). My model beat ChatGPT in 
 - **What broke:** The check image is the guardrail that shows where the AI added or dropped lines, but 2 of 2 outside testers didn't understand it. Tester 1 didn't know what the blue lines meant; tester 2 didn't understand red/blue and ignored the check entirely. A guardrail nobody reads protects no one.
 - **How we found it:** Uncoached outside tests on December 7 (section 3).
 - **What we changed:** One focused change to the wording only: a plain legend right under the results ("⬛ Black = the new lineart · 🟥 Red = lines the AI added that aren't in your sketch (look at these first) · 🟦 Blue = sketch lines it left out, usually guide lines"); each check image is now labeled "did it follow your sketch?"; and the verdict under each version is rewritten in plain words (e.g. "Follows your sketch closely: only 2.0% of the new lines are not in your sketch (🟥). It left out 14% of your sketch lines (🟦), usually guide lines.").
-- **How we checked the fix:** [Fill in after the re-check: e.g. "Showed the new screen to tester 1 on Dec 8 and asked what red and blue mean; she answered …"]
+- **How we checked the fix:** On December 8, I showed the new results screen to tester 2, without explaining it, and asked what the red and blue lines mean. She answered: "Now it is clear: the red lines are what the AI added and the blue ones what was left out of my sketch." Before the fix, neither tester could explain them (0 of 2); after it, she explained both correctly. This is one person, so it's an early signal rather than proof.
 
 ## 5. Known limits
 
