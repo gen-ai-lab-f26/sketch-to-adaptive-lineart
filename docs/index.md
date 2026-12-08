@@ -6,7 +6,7 @@ For illustrators and comic artists short on time: an AI that learns an artist's 
 
 ## Who it's for
 
-**The person:** Me, a 21-year-old NYU student and illustrator who sketches and inks in Clip Studio Paint, and artists like me who are short on time. Two artists tested it on December 7.
+**The person:** Me, a 21-year-old NYU student and illustrator who sketches and inks in Clip Studio Paint, and artists like me who are short on time. Two artists tested it on December 5.
 
 **Today:** Turning one sketch into lineart by hand takes me 45 minutes to 2 hours. Plain AI chats are faster but draw generic, uniform lines, change parts of the drawing, and return a flat image at the wrong size that has to be cleaned up before painting.
 
