@@ -133,7 +133,7 @@ def generate(sketch, n_versions, strength, detail="Standard", progress=gr.Progre
         candidates.append(layer)
         preview = Image.new("RGBA", layer.size, (255, 255, 255, 255))
         preview.alpha_composite(layer)
-        gallery += [(preview.convert("RGB"), label), (check.overlay, f"{label}: check")]
+        gallery += [(preview.convert("RGB"), label), (check.overlay, f"{label}: did it follow your sketch?")]
         notes.append(f"**{label}:** {'⚠️ ' if check.flag else '✅ '}{check.message}")
     if any(b for _, b in results):
         notes.append("*The backup model is faster and cheaper but scored lower in testing; review it closely.*")
@@ -180,8 +180,14 @@ with gr.Blocks(title="Sketch to Adaptive Lineart") as demo:
             go = gr.Button("2. Generate lineart", variant="primary")
             status = gr.Markdown()
         with gr.Column(scale=2):
-            gallery = gr.Gallery(label="3. Versions and checks (black = lineart · red = possibly invented · "
-                                       "blue = sketch lines not inked)", columns=2, height="auto", object_fit="contain")
+            gallery = gr.Gallery(label="3. Your lineart versions, each next to its check", columns=2,
+                                 height="auto", object_fit="contain")
+            gr.Markdown(
+                "**How to read each check image (right):** it lays the new lineart over your sketch so you can see "
+                "whether the AI followed it.  \n"
+                "⬛ **Black** = the new lineart  ·  🟥 **Red** = lines the AI *added* that aren't in your sketch "
+                "(look at these first)  ·  🟦 **Blue** = sketch lines it *left out*, usually guide lines "
+                "(make sure nothing you need is missing)")
             notes = gr.Markdown()
             choice = gr.Radio([], label="4. Pick the version you want", interactive=False)
             approved = gr.Checkbox(label="I reviewed this version and approve it for export", interactive=False)

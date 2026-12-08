@@ -136,11 +136,11 @@ def faithfulness_check(ai_img: Image.Image, prep: Prepared, tol_px: int = 8) -> 
     rgb[ndi.binary_dilation(added, iterations=2)] = (230, 40, 40)  # invented: red
     flag = added_pct > 3.0
     if flag:
-        msg = (f"Check the RED areas: {added_pct:.1f}% of the AI's lines are not on your sketch "
-               "(it may have invented something).")
+        msg = (f"Look at the 🟥 red areas first: {added_pct:.1f}% of the new lines are not in your sketch, "
+               "so the AI may have added something.")
     else:
-        msg = f"Looks faithful: only {added_pct:.1f}% of the AI's lines are off your sketch."
-    msg += f" BLUE = sketch lines it did not ink ({skipped_pct:.0f}%), usually construction lines; check none were needed."
+        msg = f"Follows your sketch closely: only {added_pct:.1f}% of the new lines are not in your sketch (🟥)."
+    msg += f" It left out {skipped_pct:.0f}% of your sketch lines (🟦), usually guide lines."
     return Check(Image.fromarray(rgb), added_pct, skipped_pct, flag, msg)
 
 
